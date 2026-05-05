@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulta de CEP brasileiros com dados de endereço completo. Rápido, gratuito e fácil de usar.">
+    <title>Consulta CEP | Busca de Endereço</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Partículas de fundo animadas -->
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </div>
+                <h1>Consulta CEP</h1>
+            </div>
+            <p class="subtitle">Encontre qualquer endereço do Brasil em segundos</p>
+        </header>
+
+        <!-- Card principal -->
+        <main class="main-card" id="mainCard">
+            <!-- Formulário de busca -->
+            <div class="search-section">
+                <label for="cepInput" class="search-label">Digite o CEP</label>
+                <div class="search-bar">
+                    <div class="search-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.35-4.35"/>
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        id="cepInput"
+                        placeholder="Ex: 01001-000"
+                        maxlength="9"
+                        autocomplete="off"
+                        inputmode="numeric"
+                    >
+                    <button id="searchBtn" onclick="buscarCep()" aria-label="Buscar CEP">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14"/>
+                            <path d="m12 5 7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="search-hint">Informe um CEP com 8 dígitos</p>
+            </div>
+
+            <!-- Loading -->
+            <div class="loading-section" id="loadingSection" style="display: none;">
+                <div class="spinner"></div>
+                <p>Buscando endereço...</p>
+            </div>
+
+            <!-- Resultado -->
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-header">
+                    <div class="result-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6 9 17l-5-5"/>
+                        </svg>
+                    </div>
+                    <h2>Endereço Encontrado</h2>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-item" id="resultCep">
+                        <span class="result-label">CEP</span>
+                        <span class="result-value" id="valCep">—</span>
+                    </div>
+                    <div class="result-item" id="resultState">
+                        <span class="result-label">Estado</span>
+                        <span class="result-value" id="valState">—</span>
+                    </div>
+                    <div class="result-item" id="resultCity">
+                        <span class="result-label">Cidade</span>
+                        <span class="result-value" id="valCity">—</span>
+                    </div>
+                    <div class="result-item" id="resultNeighborhood">
+                        <span class="result-label">Bairro</span>
+                        <span class="result-value" id="valNeighborhood">—</span>
+                    </div>
+                    <div class="result-item full-width" id="resultStreet">
+                        <span class="result-label">Logradouro</span>
+                        <span class="result-value" id="valStreet">—</span>
+                    </div>
+                </div>
+
+                <button class="btn-new-search" onclick="novaConsulta()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                    Nova Consulta
+                </button>
+            </div>
+
+            <!-- Erro -->
+            <div class="error-section" id="errorSection" style="display: none;">
+                <div class="error-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="m15 9-6 6"/>
+                        <path d="m9 9 6 6"/>
+                    </svg>
+                </div>
+                <p class="error-message" id="errorMessage">CEP não encontrado.</p>
+                <button class="btn-new-search" onclick="novaConsulta()">Tentar Novamente</button>
+            </div>
+
+            <!-- Histórico -->
+            <div class="history-section" id="historySection" style="display: none;">
+                <div class="history-header">
+                    <h3>Consultas Recentes</h3>
+                    <button class="btn-clear-history" onclick="limparHistorico()" title="Limpar histórico">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="history-list" id="historyList"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Powered by <a href="https://brasilapi.com.br" target="_blank" rel="noopener noreferrer">BrasilAPI</a></p>
+        </footer>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
